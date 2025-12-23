@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Muzium Negara Web Archive Repository</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.bunny.net/css?family=figtree:400,700" rel="stylesheet">
+
+  <script type="importmap">
+    {
+      "imports": {
+        "@material/web/": "https://esm.run/@material/web/"
+      }
+    }
+  </script>
+  <script type="module">
+    import '@material/web/all.js';
+    import {styles as typescaleStyles} from '@material/web/typography/md-typescale-styles.js';
+
+    document.adoptedStyleSheets.push(typescaleStyles.styleSheet);
+  </script>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+
+
+
+
+
+
+<style>
+  .gradient-overlay {
+    background: linear-gradient(0deg, rgba(246,246,246,1) 0%, rgba(246,246,246,1) 70%, rgba(246,246,246,0.66) 80%, rgba(246,246,246,0.33) 90%, rgba(246,246,246,0) 100%);
+  }
+</style>
+
+
+
+
+
+
+
+<body class="font-['Figtree'] antialiased h-dvh">
+  
+  
+  
+  
+  <div class="fixed z-10 gradient-overlay h-1/2 w-full bottom-0 text-center">
+    
+    <div class="mt-[125px] mb-2 text-center">
+      <md-filled-button id="switchCameraButton">
+        <i class="fa-solid fa-camera-rotate mr-3"></i>Switch Camera</md-filled-button>
+    </div>
+    <h1 class="text-center text-4xl font-bold mb-2" id="showDescription">Photo Describer</h1>
+
+    <md-fab aria-label="Edit" class="mr-3 hidden" id="narrateButton">
+      <i slot="icon" class="fa-solid fa-volume-high mr-1.5"></i>
+    </md-fab>
+    <span class="text-center text-lg font-medium hidden" id="description">
+      There is a person in front of you</span>
+
+  </div>
+  
+  
+  <video autoplay="true" id="videoElement" class="h-dvh w-full object-cover"></video>
+  
+    
+
+
+  </div>
+
+
+
+
+
+
+
+
+
+
+
+  <script>
+    var video = document.querySelector("#videoElement");
+    var currentStream;
+    var currentDeviceIndex = 0;
+    var devices = [];
+  
+    function getDevices() {
+      return navigator.mediaDevices.enumerateDevices().then(function(deviceInfos) {
+        devices = deviceInfos.filter(function(deviceInfo) {
+          return deviceInfo.kind === 'videoinput';
+        });
+        console.log("Number of cameras detected: " + devices.length);
+      });
+    }
+  
+    function startStream(deviceId) {
+      if (currentStream) {
+        currentStream.getTracks().forEach(track => track.stop());
+      }
+      var constraints = {
+        video: {
+          deviceId: deviceId ? { exact: deviceId } : undefined
+        }
+      };
+      return navigator.mediaDevices.getUserMedia(constraints).then(function(stream) {
+        currentStream = stream;
+        video.srcObject = stream;
+      }).catch(function(error) {
+        console.log("Something went wrong!", error);
+      });
+    }
+  
+    document.getElementById("switchCameraButton").addEventListener("click", function() {
+      currentDeviceIndex = (currentDeviceIndex + 1) % devices.length;
+      startStream(devices[currentDeviceIndex].deviceId);
+    });
+  
+    getDevices().then(function() {
+      if (devices.length > 0) {
+        startStream(devices[currentDeviceIndex].deviceId);
+      }
+    });
+
+
+
+
+
+    // speech synthesis function
+    function speech(textContent) {
+      var msg = new SpeechSynthesisUtterance(textContent);
+      window.speechSynthesis.speak(msg);
+    }
+
+
+
+    // speech synthesis
+    document.getElementById("narrateButton").addEventListener("click", function() {
+      var descriptionText = document.getElementById("description").textContent;
+      speech(descriptionText);
+    });
+
+
+
+    const descs = [
+      "There is a person in front of you.",
+      null,
+      "This book is titled Communicative Arabic Language Part 1, written by Asma' Ammar and other authors.",
+      null,
+      "There is many people inside what looks like a hall. Say HELLO!",
+      null,
+    ]
+
+    
+    // loop through descriptions
+    const description = document.getElementById("description");
+    const narrateButton = document.getElementById("narrateButton");
+    let currentIndex = 0;
+
+    document.getElementById("showDescription").addEventListener("click", function() {
+      if (currentIndex >= descs.length) {
+        currentIndex = 0; // Reset index if it exceeds array length
+      }
+      const currentDesc = descs[currentIndex];
+      if (currentDesc === null) {
+        description.classList.add("hidden");
+        narrateButton.classList.add("hidden");
+      } else {
+        description.classList.remove("hidden");
+        narrateButton.classList.remove("hidden");
+        console.log(currentDesc);
+        description.textContent = currentDesc;
+        speech(currentDesc);
+      }
+      currentIndex++; // Move to the next description
+    });
+
+
+  
+  </script>
+
+
+
+
+
+
+
+
+
+
+
+</body>
+</html>
